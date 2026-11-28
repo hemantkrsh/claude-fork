@@ -1,0 +1,93 @@
+# claude-fork
+
+Browse your Claude Code sessions in a terminal UI, pick any turn, and fork the conversation from that point — creating a new session file and optionally an isolated git worktree.
+
+Claude Code can only continue from the end of a session. This tool fills the gap.
+
+---
+
+## Install
+
+**From source** (requires Rust 1.80+):
+
+```sh
+cargo install --path .
+# or
+cargo build --release && cp target/release/claude-fork ~/.local/bin/
+```
+
+---
+
+## Usage
+
+Run it from your project directory:
+
+```sh
+claude-fork
+```
+
+Pick a session, pick a turn, press Enter. Claude Code opens the fork.
+
+```sh
+claude-fork --worktree          # fork into an isolated git worktree
+claude-fork --worktree -n name  # name the worktree branch
+claude-fork --all               # search sessions across all projects
+claude-fork --dry-run           # print the resume command without launching
+```
+
+Pass extra arguments to `claude` after `--`:
+
+```sh
+claude-fork -- --model claude-opus-4-5
+```
+
+---
+
+## Keybindings
+
+| Key | Action |
+|-----|--------|
+| `j` / `k` or `↑` / `↓` | Move up/down |
+| `Tab` / `←` / `→` | Switch pane (Sessions ↔ Turns) |
+| `Enter` | Confirm selection / navigate into Turns |
+| `/` | Search (fuzzy, full-text across all turns) |
+| `Esc` or `Enter` | Exit search |
+| `b` | Toggle fork cutoff: include or exclude the selected turn |
+| `w` | Toggle git worktree creation |
+| `t` | Toggle git state restore (pins worktree to the commit nearest the turn's timestamp; requires `w`) |
+| `PgUp` / `PgDn` | Scroll preview |
+| `q` / `Esc` | Quit |
+
+---
+
+## How it works
+
+Claude Code sessions are `.jsonl` files in `~/.claude/projects/<encoded-cwd>/`. Each entry has a `uuid` and `parentUuid`; the active branch is determined by walking backward from the most recent leaf.
+
+`claude-fork` reads those files, lets you pick a cutoff point, and writes a new `.jsonl` with:
+- a fresh session UUID
+- the ancestor chain up to (or just before) the selected turn
+- `sessionId` and `cwd` rewritten on every entry
+- ephemeral entries (`ai-title`, `last-prompt`, etc.) dropped
+
+Then it runs `claude --resume <new-id>` in the target directory.
+
+---
+
+## Git worktree + git state restore
+
+With `--worktree`, the fork runs in `<repo>/.claude/worktrees/<name>` on a new branch `fork/<name>`.
+
+With `t` toggled on, the worktree is created at the git commit that was most recent *at the time of the selected turn* (looked up via `git log --before=<turn-timestamp>`). This lets you restore both the conversation and the code to the same point in time.
+
+---
+
+## Options
+
+```
+      --worktree        Create a git worktree for the fork
+  -n, --name <NAME>     Name the worktree branch (implies --worktree)
+      --all             Search sessions from all projects, not just the current directory
+      --claude-bin      Path to the claude binary [env: CLAUDE_BIN] [default: claude]
+      --dry-run         Print the resume command without launching claude
+```
