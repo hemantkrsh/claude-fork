@@ -1,3 +1,5 @@
 /target/
 .cargo_sandbox/
 jsonl/generated/
+requirement.md
+pending questions.md
