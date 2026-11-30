@@ -188,15 +188,20 @@ pub fn run(
                         app.active_pane = Pane::Turns;
                     } else {
                         // Worktree mode: validate git repo before accepting.
+                        // Use the session's own project path (supports --all).
                         if app.use_worktree {
-                            let cwd = std::env::current_dir()?;
-                            if crate::worktree::is_dirty(&cwd) {
+                            let check_dir = app
+                                .selected_session()
+                                .and_then(|s| s.project_cwd.clone())
+                                .unwrap_or_else(|| {
+                                    std::env::current_dir().unwrap_or_default()
+                                });
+                            if crate::worktree::is_dirty(&check_dir) {
                                 app.dirty_warning = true;
                             }
-                            // Check git repo.
                             let git_ok = std::process::Command::new("git")
                                 .args(["rev-parse", "--show-toplevel"])
-                                .current_dir(&cwd)
+                                .current_dir(&check_dir)
                                 .output()
                                 .map(|o| o.status.success())
                                 .unwrap_or(false);
