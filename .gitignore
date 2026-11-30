@@ -3,5 +3,6 @@
 jsonl/
 requirement.md
 pending questions.md
+demo/setup.sh
 demo/record.tape
 .DS_Store
