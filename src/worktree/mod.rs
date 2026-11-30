@@ -85,11 +85,26 @@ pub fn create_worktree(
 /// Returns `None` if there is no git history or the timestamp predates all
 /// commits (caller should fall back to the initial commit or HEAD).
 pub fn git_sha_before(cwd: &Path, iso_timestamp: &str) -> Option<String> {
+    // Git's approxidate parser rejects sub-second precision (.000, .123, …),
+    // silently treating the date as "match everything" and returning HEAD.
+    // Strip the fractional-seconds part before passing to git.
+    let stripped;
+    let ts = if let Some(dot) = iso_timestamp.find('.') {
+        let after_frac = iso_timestamp[dot + 1..]
+            .find(|c: char| !c.is_ascii_digit())
+            .map(|i| dot + 1 + i)
+            .unwrap_or(iso_timestamp.len());
+        stripped = format!("{}{}", &iso_timestamp[..dot], &iso_timestamp[after_frac..]);
+        stripped.as_str()
+    } else {
+        iso_timestamp
+    };
+
     let out = Command::new("git")
         .args([
             "log",
             "--before",
-            iso_timestamp,
+            ts,
             "--max-count=1",
             "--format=%H",
         ])
