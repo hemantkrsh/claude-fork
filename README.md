@@ -14,9 +14,9 @@ Claude Code can only continue from the end of a session. This tool fills the gap
 
 ```sh
 cargo install --path .
-# or
-cargo build --release && cp target/release/claude-fork ~/.local/bin/
 ```
+
+This installs to `~/.cargo/bin/claude-fork`, which `rustup` adds to your PATH automatically.
 
 ---
 
