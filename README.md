@@ -4,6 +4,8 @@ Browse your Claude Code sessions in a terminal UI, pick any turn, and fork the c
 
 Claude Code can only continue from the end of a session. This tool fills the gap.
 
+![demo](demo/demo.gif)
+
 ---
 
 ## Install
