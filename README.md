@@ -10,6 +10,15 @@ Claude Code can only continue from the end of a session. This tool fills the gap
 
 ## Install
 
+**Pre-built binary** (no Rust needed):
+
+Download the latest binary for your platform from the [Releases page](https://github.com/hemantkrsh/claude-fork/releases), untar, and move it to a directory on your PATH:
+
+```sh
+tar -xzf claude-fork-*.tar.gz
+mv claude-fork /usr/local/bin/
+```
+
 **From source** (requires Rust 1.80+):
 
 ```sh
