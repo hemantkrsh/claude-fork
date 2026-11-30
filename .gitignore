@@ -1,5 +1,8 @@
 /target/
 .cargo_sandbox/
-jsonl/generated/
+jsonl/
 requirement.md
 pending questions.md
+demo/demo.gif
+demo/record.tape
+.DS_Store
