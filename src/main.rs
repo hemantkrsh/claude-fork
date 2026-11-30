@@ -99,6 +99,13 @@ fn main() -> Result<()> {
         .context("failed to reload session")?
         .context("session became empty")?;
 
+    // When using --all the shell cwd may differ from the session's project.
+    // Use the project path recorded in the session for all git operations.
+    let project_cwd = session
+        .project_cwd
+        .as_deref()
+        .unwrap_or(&cwd);
+
     // Resolve git SHA if the user asked for git state restore.
     let git_sha: Option<String> = if use_worktree && target.restore_git_state {
         let ts = session
@@ -108,7 +115,7 @@ fn main() -> Result<()> {
             .and_then(|t| t.timestamp.as_deref());
         match ts {
             Some(timestamp) => {
-                let sha = git_sha_before(&cwd, timestamp);
+                let sha = git_sha_before(project_cwd, timestamp);
                 if sha.is_none() {
                     eprintln!("Warning: could not find a git commit before the selected turn's timestamp — using HEAD.");
                 }
@@ -125,7 +132,7 @@ fn main() -> Result<()> {
 
     // --- determine target cwd ---
     let target_cwd: PathBuf = if use_worktree {
-        let result = create_worktree(&cwd, cli.name.as_deref(), git_sha.as_deref())
+        let result = create_worktree(project_cwd, cli.name.as_deref(), git_sha.as_deref())
             .context("failed to create git worktree")?;
 
         if result.was_dirty {
@@ -140,7 +147,7 @@ fn main() -> Result<()> {
         }
         result.path
     } else {
-        cwd
+        project_cwd.to_path_buf()
     };
 
     let new_id = fork_session(&session, target.turn_uuid, target.cutoff, &target_cwd)

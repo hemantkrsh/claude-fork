@@ -12,7 +12,7 @@ use std::{
     collections::HashMap,
     fs::File,
     io::{BufRead, BufReader},
-    path::Path,
+    path::{Path, PathBuf},
     time::SystemTime,
 };
 
@@ -36,6 +36,7 @@ pub fn load_session(path: &Path) -> Result<Option<Session>, SessionError> {
     let mut all_entries: Vec<(usize, Entry)> = Vec::new();
     let mut last_leaf_uuid: Option<Uuid> = None;
     let mut ai_title: Option<String> = None;
+    let mut project_cwd: Option<PathBuf> = None;
 
     for (line_idx, line_res) in reader.lines().enumerate() {
         let line = line_res.map_err(|e| SessionError::Io(path.to_path_buf(), e))?;
@@ -65,6 +66,14 @@ pub fn load_session(path: &Path) -> Result<Option<Session>, SessionError> {
         }
 
         raw_lines.push(line);
+
+        if project_cwd.is_none() {
+            if let Entry::User(m) | Entry::Assistant(m) = &entry {
+                if !m.cwd.is_empty() {
+                    project_cwd = Some(PathBuf::from(&m.cwd));
+                }
+            }
+        }
 
         if let Some(uuid) = entry.uuid() {
             entries.insert(uuid, (line_idx, entry.clone()));
@@ -273,6 +282,7 @@ pub fn load_session(path: &Path) -> Result<Option<Session>, SessionError> {
         turns,
         chain_uuids: chain,
         raw_lines,
+        project_cwd,
     }))
 }
 

@@ -40,6 +40,10 @@ pub struct Session {
     pub chain_uuids: Vec<Uuid>,
     /// Raw lines from the JSONL file, for the fork writer.
     pub raw_lines: Vec<String>,
+    /// The project directory this session belongs to (from the `cwd` field of
+    /// its entries).  Used to target the correct git repo when forking with
+    /// `--all` from an unrelated directory.
+    pub project_cwd: Option<PathBuf>,
 }
 
 impl Session {
