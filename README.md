@@ -12,12 +12,14 @@ Claude Code can only continue from the end of a session. This tool fills the gap
 
 **Pre-built binary** (no Rust needed):
 
-Download the latest binary for your platform from the [Releases page](https://github.com/hemantkrsh/claude-fork/releases), untar, and move it to a directory on your PATH:
+Download the latest binary from the [Releases page](https://github.com/hemantkrsh/claude-fork/releases) (Apple Silicon only for now), untar, and move it to a directory on your PATH:
 
 ```sh
-tar -xzf claude-fork-*.tar.gz
+tar -xzf claude-fork-aarch64-apple-darwin.tar.gz
 mv claude-fork /usr/local/bin/
 ```
+
+Intel Mac users: build from source (see below).
 
 **From source** (requires Rust 1.80+):
 
