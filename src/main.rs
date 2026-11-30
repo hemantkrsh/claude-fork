@@ -90,6 +90,10 @@ fn main() -> Result<()> {
         return Ok(());
     };
 
+    // Use the TUI's final worktree toggle state (user may have pressed w to
+    // enable/disable it, overriding the CLI default).
+    let use_worktree = target.use_worktree;
+
     // --- reload session to get turn timestamp for git restore ---
     let session = claude_fork::session::load_session(&target.session_path)
         .context("failed to reload session")?

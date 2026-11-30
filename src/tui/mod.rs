@@ -64,6 +64,7 @@ pub struct ForkTarget {
     pub session_id: String,
     pub turn_uuid: Uuid,
     pub cutoff: Cutoff,
+    pub use_worktree: bool,
     pub restore_git_state: bool,
 }
 
@@ -214,6 +215,7 @@ pub fn run(
                                 session_id: session.id.clone(),
                                 turn_uuid: uuid,
                                 cutoff: app.cutoff,
+                                use_worktree: app.use_worktree,
                                 restore_git_state: app.restore_git_state,
                             }));
                         }
