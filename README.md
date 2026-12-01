@@ -44,9 +44,11 @@ Pick a session, pick a turn, press Enter. Claude Code opens the fork.
 ```sh
 claude-fork --worktree          # fork into an isolated git worktree
 claude-fork --worktree -n name  # name the worktree branch
-claude-fork --all               # search sessions across all projects
+claude-fork --all               # search sessions across all projects (from any directory)
 claude-fork --dry-run           # print the resume command without launching
 ```
+
+You can also toggle worktree mode interactively with `w` inside the TUI — no CLI flag needed. `--all` works with worktree: the worktree is created inside the selected session's own project directory regardless of where you launched from.
 
 Pass extra arguments to `claude` after `--`:
 
