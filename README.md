@@ -56,10 +56,12 @@ claude-fork --dry-run           # print the resume command without launching
 
 You can also toggle worktree mode interactively with `w` inside the TUI — no CLI flag needed. The worktree is always created inside the selected session's own project directory.
 
-Pass extra arguments to `claude` after `--`:
+Anything after `--` is passed through to `claude` when it launches. Use this to select a model for the forked session:
 
 ```sh
-claude-fork -- --model claude-opus-4-5
+claude-fork -- --model opus        # latest Opus
+claude-fork -- --model sonnet      # latest Sonnet
+claude-fork -- --model claude-opus-5-5  # pin a specific version
 ```
 
 ---
