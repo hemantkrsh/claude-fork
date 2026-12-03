@@ -33,7 +33,13 @@ This installs to `~/.cargo/bin/claude-fork`, which `rustup` adds to your PATH au
 
 ## Usage
 
-Run it from your project directory:
+Run from anywhere to browse all your sessions:
+
+```sh
+claude-fork --all
+```
+
+Or run from a project directory to see only that project's sessions:
 
 ```sh
 claude-fork
@@ -42,13 +48,13 @@ claude-fork
 Pick a session, pick a turn, press Enter. Claude Code opens the fork.
 
 ```sh
+claude-fork --all               # all sessions, from any directory
 claude-fork --worktree          # fork into an isolated git worktree
 claude-fork --worktree -n name  # name the worktree branch
-claude-fork --all               # search sessions across all projects (from any directory)
 claude-fork --dry-run           # print the resume command without launching
 ```
 
-You can also toggle worktree mode interactively with `w` inside the TUI — no CLI flag needed. `--all` works with worktree: the worktree is created inside the selected session's own project directory regardless of where you launched from.
+You can also toggle worktree mode interactively with `w` inside the TUI — no CLI flag needed. The worktree is always created inside the selected session's own project directory.
 
 Pass extra arguments to `claude` after `--`:
 
