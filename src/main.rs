@@ -6,7 +6,7 @@
 use std::{env, path::PathBuf, process::Command};
 
 use anyhow::{Context, Result, bail};
-use clap::Parser;
+use clap::{Parser, Subcommand};
 
 use claude_fork::{
     fork::fork_session,
@@ -25,6 +25,9 @@ use claude_fork::{
     about = "Interactive TUI to fork Claude Code sessions mid-thread"
 )]
 struct Cli {
+    #[command(subcommand)]
+    command: Option<Cmd>,
+
     /// Create an isolated git worktree for the forked session.
     #[arg(short, long)]
     worktree: bool,
@@ -50,6 +53,74 @@ struct Cli {
     claude_args: Vec<String>,
 }
 
+#[derive(Subcommand, Debug)]
+enum Cmd {
+    /// List forks and interactively remove their session, worktree and branch.
+    Clean {
+        /// List forks across all projects.
+        #[arg(short, long)]
+        all: bool,
+    },
+}
+
+/// Interactive `clean` flow on stdin/stdout.
+fn run_clean(cwd: &std::path::Path, all: bool) -> Result<()> {
+    use claude_fork::clean::{find_forks, parse_selection, remove_fork};
+    use std::io::{self, BufRead, Write};
+
+    let forks = find_forks(cwd, all).context("failed to scan sessions")?;
+    if forks.is_empty() {
+        println!("No forks found{}.", if all { "" } else { " (try --all)" });
+        return Ok(());
+    }
+    for (i, f) in forks.iter().enumerate() {
+        println!("{:>3}. {}  [{}]", i + 1, f.title, f.modified);
+        println!("       session:  {}", f.session_id);
+        if let Some(b) = &f.branch {
+            println!("       branch:   {b}");
+        }
+        if let Some(w) = &f.worktree {
+            println!("       worktree: {}{}", w.display(), if f.stale { "  (stale: missing)" } else { "" });
+        }
+    }
+    let stdin = io::stdin();
+    let mut line = String::new();
+    let picked = loop {
+        print!("Remove which? (e.g. 1,3-4, 'all', empty to cancel): ");
+        io::stdout().flush()?;
+        line.clear();
+        if stdin.lock().read_line(&mut line)? == 0 || line.trim().is_empty() {
+            println!("Nothing removed.");
+            return Ok(());
+        }
+        match parse_selection(&line, forks.len()) {
+            Some(p) if !p.is_empty() => break p,
+            _ => eprintln!("Invalid selection."),
+        }
+    };
+    print!("Delete {} fork(s) with their worktrees and branches? [y/N] ", picked.len());
+    io::stdout().flush()?;
+    line.clear();
+    stdin.lock().read_line(&mut line)?;
+    if !matches!(line.trim().to_lowercase().as_str(), "y" | "yes") {
+        println!("Nothing removed.");
+        return Ok(());
+    }
+    for i in picked {
+        let f = &forks[i];
+        match remove_fork(f) {
+            Ok(warnings) => {
+                println!("Removed {}", f.session_id);
+                for w in warnings {
+                    eprintln!("  warning: {w}");
+                }
+            }
+            Err(e) => eprintln!("Failed to remove {}: {e}", f.session_id),
+        }
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
@@ -57,6 +128,10 @@ struct Cli {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let cwd = env::current_dir().context("cannot determine current directory")?;
+
+    if let Some(Cmd::Clean { all }) = cli.command {
+        return run_clean(&cwd, all);
+    }
 
     // Worktree flag implied by --name.
     let use_worktree = cli.worktree || cli.name.is_some();

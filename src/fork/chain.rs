@@ -19,6 +19,9 @@ use crate::{
     session::{entry::Entry, Session, TurnKind},
 };
 
+/// JSONL key written on every forked entry so forks can be found later.
+pub const FORKED_FROM_KEY: &str = "forkedFrom";
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -127,7 +130,7 @@ pub fn build_fork_lines(
         }
 
         // Rewrite sessionId and cwd.
-        let rewritten = rewrite_entry(raw_line, new_session_id, target_cwd)?;
+        let rewritten = rewrite_entry(raw_line, new_session_id, target_cwd, &session.id)?;
         output_lines.push(rewritten);
         let _ = line_idx; // suppress unused warning
     }
@@ -165,6 +168,7 @@ fn rewrite_entry(
     raw: &str,
     new_session_id: &str,
     target_cwd: &str,
+    source_session_id: &str,
 ) -> Result<String, ForkError> {
     let mut val: Value = serde_json::from_str(raw)?;
 
@@ -175,6 +179,11 @@ fn rewrite_entry(
                 Value::String(new_session_id.to_string()),
             );
         }
+        // Marker used by `claude-fork clean` to recognise forks we created.
+        obj.insert(
+            FORKED_FROM_KEY.to_string(),
+            serde_json::json!({ "sessionId": source_session_id }),
+        );
         if obj.contains_key("cwd") {
             obj.insert("cwd".to_string(), Value::String(target_cwd.to_string()));
         }
