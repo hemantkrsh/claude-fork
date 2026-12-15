@@ -114,7 +114,7 @@ claude-fork clean --all    # forks across all projects
 
 Lists forked sessions with their branch and worktree path. Pick by number, range (`1,3-4`) or `all`, confirm, and each selected fork is removed: the session `.jsonl`, the git worktree and the `fork/<name>` branch. Stale forks (worktree directory already deleted) are pruned too.
 
-Forks are found through their session file, via a `forkedFrom` marker written on every forked entry or a `cwd` under `.claude/worktrees/`. Worktrees or branches with no session file are not listed.  Without `--all`, `clean` lists forks for the current directory plus any worktree forks under its `.claude/worktrees/`.
+Forks are found through their session file, via a `forkedFrom` marker written on every forked entry or a `cwd` under `.claude/worktrees/`. Worktrees or branches with no session file are not listed. Without `--all`, `clean` lists forks for the current directory plus any worktree forks under its `.claude/worktrees/`.
 
 ---
 
