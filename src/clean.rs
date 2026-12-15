@@ -53,8 +53,11 @@ pub fn find_forks_in(
     if !projects_dir.exists() {
         return Ok(Vec::new());
     }
-    let encoded_cwd =
-        encode_project_path(&fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf()));
+    let canon_cwd = fs::canonicalize(cwd).unwrap_or_else(|_| cwd.to_path_buf());
+    let encoded_cwd = encode_project_path(&canon_cwd);
+    // Worktree forks are stored under their own project dir, which starts
+    // with the repo's encoded path followed by `/.claude/worktrees/`.
+    let wt_prefix = encode_project_path(&canon_cwd.join(".claude").join("worktrees")) + "-";
     let marker = format!("\"{}\"", FORKED_FROM_KEY);
 
     let mut out: Vec<(std::time::SystemTime, ForkInfo)> = Vec::new();
@@ -65,7 +68,9 @@ pub fn find_forks_in(
         if !dir_path.is_dir() {
             continue;
         }
-        if !all && dir.file_name().to_string_lossy() != encoded_cwd {
+        let dir_name = dir.file_name().to_string_lossy().into_owned();
+        let is_wt_dir = !all && dir_name.starts_with(&wt_prefix);
+        if !all && dir_name != encoded_cwd && !is_wt_dir {
             continue;
         }
         let Ok(files) = fs::read_dir(&dir_path) else { continue };
@@ -80,6 +85,9 @@ pub fn find_forks_in(
             }
             let Ok(Some(session)) = load_session(&path) else { continue };
             let wt = session.project_cwd.as_deref().and_then(parse_worktree_path);
+            if is_wt_dir && !matches!(&wt, Some((repo, _)) if *repo == canon_cwd) {
+                continue;
+            }
             let marked = session.raw_lines.iter().any(|l| l.contains(&marker));
             if !marked && wt.is_none() {
                 continue;

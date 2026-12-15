@@ -72,6 +72,11 @@ fn finds_and_removes_worktree_fork_and_scopes_by_project() {
     assert_eq!(forks[0].branch.as_deref(), Some("fork/fork-abc"));
     assert!(!forks[0].stale);
 
+    // Scoped to the repo root: finds its worktree fork, not other projects'.
+    let from_root = find_forks_in(&projects, &repo, false).unwrap();
+    assert_eq!(from_root.len(), 1);
+    assert_eq!(from_root[0].session_path, wt_session);
+
     // --all: both forks, never the normal session.
     let all = find_forks_in(&projects, &repo, true).unwrap();
     assert_eq!(all.len(), 2);
